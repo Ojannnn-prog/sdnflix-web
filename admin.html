@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - SDNFlix</title>
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <style>
+        :root {
+            --bg-primary: #141414;
+            --bg-card: #181818;
+            --bg-input: #2b2b2b;
+            --border-subtle: rgba(255, 255, 255, 0.12);
+            --text-primary: #FFFFFF;
+            --text-secondary: #bcbcbc;
+            --brand-red: #E50914;
+            --brand-red-hover: #f6121d;
+            --success-green: #46d369;
+            --font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+        }
+
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-family);
+            min-height: 100vh;
+            line-height: 1.45;
+        }
+
+        /* ===== LOADER ===== */
+        .loader-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: var(--bg-primary);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+
+        .loader-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+        }
+
+        .loader-text {
+            color: var(--brand-red);
+            font-size: clamp(2.5rem, 7vw, 4rem);
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 10px rgba(229, 9, 20, 0.5);
+            animation: pulse 1.5s infinite alternate;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(1.08);
+                opacity: 1;
+            }
+        }
+
+        /* ===== NAVBAR ===== */
+        .navbar {
+            position: sticky;
+            top: 0;
+            padding: 16px 4%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: rgba(20, 20, 20, 0.96);
+            border-bottom: 1px solid var(--border-subtle);
+            z-index: 100;
+            backdrop-filter: blur(8px);
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .navbar-logo {
+            color: var(--brand-red);
+            font-size: 26px;
+            font-weight: 900;
+            text-decoration: none;
+            letter-spacing: 1px;
+        }
+
+        .admin-badge {
+            background-color: rgba(229, 9, 20, 0.16);
+            color: #ff6b6b;
+            border: 1px solid rgba(229, 9, 20, 0.45);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 9px 16px;
+            border-radius: 4px;
+            border: none;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background-color 0.2s, transform 0.1s, opacity 0.2s;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background-color: var(--brand-red);
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background-color: var(--brand-red-hover);
+        }
+
+        .btn-secondary {
+            background-color: rgba(109, 109, 110, 0.45);
+            color: #fff;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background-color: rgba(109, 109, 110, 0.7);
+        }
+
+        .btn-success {
+            background-color: rgba(70, 211, 105, 0.16);
+            color: var(--success-green);
+            border: 1px solid rgba(70, 211, 105, 0.4);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background-color: rgba(70, 211, 105, 0.28);
+        }
+
+        .btn-danger {
+            background-color: rgba(229, 9, 20, 0.15);
+            color: #ff6b6b;
+            border: 1px solid rgba(229, 9, 20, 0.35);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background-color: rgba(229, 9, 20, 0.35);
+            color: #fff;
+        }
+
+        .btn-sm {
+            padding: 6px 11px;
+            font-size: 12px;
+        }
+
+        /* ===== LOGIN VIEW ===== */
+        .login-wrapper {
+            min-height: calc(100vh - 70px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 16px;
+            background: radial-gradient(circle at top, rgba(229, 9, 20, 0.14), transparent 55%);
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            background-color: rgba(24, 24, 24, 0.95);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 36px 32px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75);
+        }
+
+        .login-card h1 {
+            font-size: 26px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #e5e5e5;
+            margin-bottom: 6px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 11px 14px;
+            background-color: var(--bg-input);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 4px;
+            color: #fff;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--brand-red);
+            background-color: #333;
+        }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 82px;
+        }
+
+        .alert {
+            padding: 10px 14px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .alert.visible {
+            display: block;
+        }
+
+        .alert-error {
+            background-color: rgba(229, 9, 20, 0.18);
+            border: 1px solid rgba(229, 9, 20, 0.5);
+            color: #ff8a8a;
+        }
+
+        .alert-success {
+            background-color: rgba(70, 211, 105, 0.16);
+            border: 1px solid rgba(70, 211, 105, 0.45);
+            color: #7ee797;
+        }
+
+        /* ===== DASHBOARD VIEW ===== */
+        .dashboard {
+            display: none;
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 28px 4% 60px;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .dashboard-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .dashboard-header h1 {
+            font-size: clamp(1.5rem, 3vw, 2rem);
+            font-weight: 800;
+        }
+
+        .dashboard-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 430px 1fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        .panel-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 800;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .chip {
+            background-color: #262626;
+            color: #ddd;
+            border: 1px solid var(--border-subtle);
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chip:hover,
+        .chip.active {
+            background-color: var(--brand-red);
+            border-color: var(--brand-red);
+            color: #fff;
+        }
+
+        .url-status {
+            margin-top: 7px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .url-status.ok {
+            color: var(--success-green);
+        }
+
+        .url-status.err {
+            color: #ff7b7b;
+        }
+
+        .preview-box {
+            margin-top: 10px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+            background-color: #000;
+            position: relative;
+            display: none;
+        }
+
+        .preview-box.visible {
+            display: block;
+        }
+
+        .preview-box::before {
+            content: "";
+            display: block;
+            padding-bottom: 56.25%;
+        }
+
+        .preview-box iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .poster-strip {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+            gap: 6px;
+            margin-top: 8px;
+            max-height: 132px;
+            overflow-y: auto;
+            padding: 4px;
+            background-color: #121212;
+            border-radius: 4px;
+            border: 1px solid var(--border-subtle);
+        }
+
+        .poster-option {
+            aspect-ratio: 16 / 9;
+            border-radius: 3px;
+            overflow: hidden;
+            border: 2px solid transparent;
+            cursor: pointer;
+            background-color: #222;
+        }
+
+        .poster-option img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .poster-option.selected {
+            border-color: var(--brand-red);
+            box-shadow: 0 0 0 1px var(--brand-red);
+        }
+
+        .checkbox-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 12px;
+            background-color: rgba(229, 9, 20, 0.08);
+            border: 1px solid rgba(229, 9, 20, 0.28);
+            border-radius: 6px;
+            margin-bottom: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-row input {
+            margin-top: 3px;
+            accent-color: var(--brand-red);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .checkbox-row span {
+            font-size: 13px;
+            color: #eee;
+        }
+
+        .checkbox-row small {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 11px;
+            margin-top: 2px;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* ===== MOVIE LIST ===== */
+        .movie-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .movie-item {
+            display: grid;
+            grid-template-columns: 160px 1fr;
+            gap: 16px;
+            padding: 14px;
+            background-color: #1f1f1f;
+            border: 1px solid var(--border-subtle);
+            border-radius: 6px;
+            transition: border-color 0.2s;
+        }
+
+        .movie-item.featured {
+            border-color: rgba(229, 9, 20, 0.65);
+            background: linear-gradient(135deg, rgba(229, 9, 20, 0.08), #1f1f1f 45%);
+        }
+
+        .movie-thumb {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 4px;
+            overflow: hidden;
+            background-color: #2b2b2b;
+            position: relative;
+        }
+
+        .movie-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .movie-meta-badges {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+
+        .badge {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 3px;
+        }
+
+        .badge-featured {
+            background-color: var(--brand-red);
+            color: #fff;
+        }
+
+        .badge-drive {
+            background-color: rgba(26, 115, 232, 0.22);
+            color: #7cb3ff;
+            border: 1px solid rgba(26, 115, 232, 0.45);
+        }
+
+        .badge-yt {
+            background-color: rgba(255, 0, 0, 0.2);
+            color: #ff8585;
+            border: 1px solid rgba(255, 0, 0, 0.4);
+        }
+
+        .badge-cat {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #ddd;
+        }
+
+        .movie-item h3 {
+            font-size: 16px;
+            font-weight: 800;
+            margin-bottom: 4px;
+        }
+
+        .movie-item p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 10px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .movie-item-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+            border: 1px dashed var(--border-subtle);
+            border-radius: 6px;
+        }
+
+        /* ===== VIDEO PREVIEW MODAL ===== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.88);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgba(20, 20, 20, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.25);
+            color: white;
+            font-size: 18px;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            cursor: pointer;
+            z-index: 2010;
+        }
+
+        .close-btn:hover {
+            background-color: var(--brand-red);
+        }
+
+        .video-modal-container {
+            width: 92%;
+            max-width: 960px;
+            background-color: #000;
+            border-radius: 8px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .video-modal-container::before {
+            content: "";
+            display: block;
+            padding-bottom: 56.25%;
+        }
+
+        .video-modal-container iframe {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        @media (max-width: 960px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .navbar-logo {
+                font-size: 22px;
+            }
+
+            .admin-badge {
+                display: none;
+            }
+
+            .movie-item {
+                grid-template-columns: 1fr;
+            }
+
+            .video-modal-container {
+                width: 100%;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="loader-overlay" id="loaderOverlay">
+        <div class="loader-text">SDNFlix</div>
+    </div>
+
+    <nav class="navbar">
+        <div class="navbar-left">
+            <a href="/" class="navbar-logo">SDNFlix</a>
+            <span class="admin-badge">Admin Panel</span>
+        </div>
+        <div class="navbar-right">
+            <a href="/" class="btn btn-secondary btn-sm">← Lihat Website</a>
+            <button id="logoutBtn" class="btn btn-danger btn-sm" style="display: none;">Keluar</button>
+        </div>
+    </nav>
+
+    <!-- LOGIN SECTION -->
+    <section class="login-wrapper" id="loginSection" style="display: none;">
+        <div class="login-card">
+            <h1>Masuk Admin</h1>
+            <p class="login-subtitle">Kelola daftar film Google Drive &amp; YouTube SDN 231 Sukaasih.</p>
+
+            <div class="alert alert-error" id="loginError"></div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginUsername">Username</label>
+                    <input type="text" id="loginUsername" class="form-control" placeholder="Masukkan username"
+                        autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan password"
+                        autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn btn-primary" id="loginSubmitBtn" style="width: 100%; margin-top: 8px;">
+                    Masuk ke Dashboard
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- DASHBOARD SECTION -->
+    <main class="dashboard" id="dashboardSection">
+        <div class="dashboard-header">
+            <div>
+                <h1>Kelola Film SDNFlix</h1>
+                <p>Film terbaru yang ditambahkan otomatis menjadi tampilan utama &amp; thumbnail paling awal di beranda.</p>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- FORM TAMBAH / EDIT FILM -->
+            <div class="panel-card">
+                <div class="panel-title">
+                    <span id="formHeading">Tambah Film Baru</span>
+                    <button type="button" id="cancelEditBtn" class="btn btn-secondary btn-sm" style="display: none;">
+                        Batal Edit
+                    </button>
+                </div>
+
+                <div class="alert alert-error" id="formError"></div>
+                <div class="alert alert-success" id="formSuccess"></div>
+
+                <form id="movieForm">
+                    <input type="hidden" id="editingMovieId" value="">
+
+                    <div class="form-group">
+                        <label for="movieTitle">Judul Film *</label>
+                        <input type="text" id="movieTitle" class="form-control"
+                            placeholder="Contoh: Pentas Seni Kemerdekaan 2026" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="movieCategory">Kategori *</label>
+                        <input type="text" id="movieCategory" class="form-control" value="Kenangan Spesial"
+                            placeholder="Nama kategori baris" required>
+                        <div class="chip-row" id="categoryChips">
+                            <button type="button" class="chip active" data-cat="Kenangan Spesial">Kenangan Spesial</button>
+                            <button type="button" class="chip" data-cat="Kegiatan Sekolah">Kegiatan Sekolah</button>
+                            <button type="button" class="chip" data-cat="Karya Siswa">Karya Siswa</button>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="movieUrl">Link Video (Google Drive / YouTube) *</label>
+                        <input type="text" id="movieUrl" class="form-control"
+                            placeholder="Tempel link Drive (/view, /preview) atau YouTube..." required>
+                        <div class="url-status" id="urlStatus"></div>
+                        <div style="margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" id="togglePreviewBtn" class="btn btn-secondary btn-sm"
+                                style="display: none;">▶ Cek Preview Video</button>
+                        </div>
+                        <div class="preview-box" id="inlinePreviewBox">
+                            <iframe id="inlinePreviewIframe" src=""
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="movieThumb">Thumbnail / Poster (Opsional)</label>
+                        <input type="text" id="movieThumb" class="form-control"
+                            placeholder="Kosongkan untuk otomatis, atau pilih poster di bawah">
+                        <div class="poster-strip" id="posterStrip"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="movieYear">Tahun Rilis</label>
+                        <input type="text" id="movieYear" class="form-control" value="2026" maxlength="10">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="movieDesc">Deskripsi Singkat</label>
+                        <textarea id="movieDesc" class="form-control"
+                            placeholder="Ceritakan sedikit tentang film ini untuk siswa & orang tua..."></textarea>
+                    </div>
+
+                    <label class="checkbox-row">
+                        <input type="checkbox" id="movieFeatured" checked>
+                        <span>
+                            <strong>Jadikan Film Utama (Hero &amp; Thumbnail Awal)</strong>
+                            <small>Menampilkan film ini sebagai sorotan paling atas dan urutan pertama di beranda.</small>
+                        </span>
+                    </label>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="saveMovieBtn" style="flex: 1;">
+                            + Simpan &amp; Tayangkan
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- DAFTAR FILM DI NEON DB -->
+            <div class="panel-card">
+                <div class="panel-title">
+                    <span>Daftar Film di Database (<span id="movieCount">0</span>)</span>
+                    <button type="button" id="refreshListBtn" class="btn btn-secondary btn-sm">↻ Muat Ulang</button>
+                </div>
+
+                <div class="movie-list" id="movieList">
+                    <div class="empty-state">Memuat daftar film dari Neon PostgreSQL...</div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- PREVIEW MODAL -->
+    <div class="modal-overlay" id="adminVideoModal">
+        <button class="close-btn" id="closeAdminVideoBtn">✖</button>
+        <div class="video-modal-container">
+            <iframe id="adminVideoIframe" src=""
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+        </div>
+    </div>
+
+    <script>
+        const PRESET_POSTERS = [
+            'assets/WhatsApp Image 2026-06-02 at 10.09.38 (1).jpeg',
+            'assets/poster_1.png',
+            'assets/poster_2.png',
+            'assets/poster_3.png',
+            'assets/poster_4.png',
+            'assets/poster_5.png',
+            'assets/poster_6.png',
+            'assets/poster_7.png',
+            'assets/poster_8.png',
+            'assets/poster_9.png',
+            'assets/poster_10.png',
+            'assets/poster_11.png',
+            'assets/poster_12.png'
+        ];
+
+        let cachedMovies = [];
+        let parsedPreview = null;
+
+        // ===== CLIENT-SIDE URL PARSER (MIRRORS lib/videoUrl.js) =====
+        function parseVideoUrlClient(rawInput) {
+            let trimmed = String(rawInput || '').trim();
+            if (!trimmed) return { ok: false, error: '' };
+
+            if (trimmed.toLowerCase().includes('<iframe')) {
+                const match = trimmed.match(/src\s*=\s*["']([^"']+)["']/i);
+                if (match) trimmed = match[1].trim();
+            }
+
+            if (!/^https?:\/\//i.test(trimmed)) {
+                trimmed = trimmed.startsWith('//') ? 'https:' + trimmed : 'https://' + trimmed;
+            }
+
+            let urlObj;
+            try {
+                urlObj = new URL(trimmed);
+            } catch {
+                return { ok: false, error: 'Format link belum valid.' };
+            }
+
+            const host = urlObj.hostname.toLowerCase().replace(/^www\./, '');
+
+            if (host === 'drive.google.com' || host === 'docs.google.com') {
+                if (/\/folders\//i.test(urlObj.pathname)) {
+                    return { ok: false, error: 'Link folder Drive tidak didukung. Gunakan link file video.' };
+                }
+                const pathMatch = urlObj.pathname.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+                const fileId = (pathMatch && pathMatch[1]) || urlObj.searchParams.get('id');
+                if (!fileId || !/^[a-zA-Z0-9_-]{10,}$/.test(fileId)) {
+                    return { ok: false, error: 'ID file Google Drive tidak ditemukan.' };
+                }
+                return {
+                    ok: true,
+                    sourceType: 'drive',
+                    embedUrl: `https://drive.google.com/file/d/${fileId}/preview?autoplay=1`,
+                    suggestedThumbnail: ''
+                };
+            }
+
+            const ytHosts = ['youtube.com', 'm.youtube.com', 'music.youtube.com', 'youtube-nocookie.com', 'youtu.be'];
+            if (ytHosts.includes(host)) {
+                const segs = urlObj.pathname.split('/').filter(Boolean);
+                let ytId = null;
+                if (host === 'youtu.be') ytId = segs[0];
+                else if (urlObj.pathname === '/watch') ytId = urlObj.searchParams.get('v');
+                else if (segs.length >= 2 && ['embed', 'shorts', 'live', 'v'].includes(segs[0])) ytId = segs[1];
+
+                if (!ytId || !/^[a-zA-Z0-9_-]{11}$/.test(ytId)) {
+                    return { ok: false, error: 'ID video YouTube tidak valid.' };
+                }
+                return {
+                    ok: true,
+                    sourceType: 'youtube',
+                    embedUrl: `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0`,
+                    suggestedThumbnail: `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`
+                };
+            }
+
+            return { ok: false, error: 'Masukkan link Google Drive atau YouTube.' };
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getCardThumbnail(movie) {
+            if (movie.thumbnail_url) return movie.thumbnail_url;
+            const color = movie.source_type === 'youtube' ? 'c4302b' : '1a73e8';
+            return `https://dummyimage.com/320x180/${color}/ffffff.png&text=${encodeURIComponent(movie.title)}`;
+        }
+
+        // ===== INIT & AUTH CHECK =====
+        window.addEventListener('load', async () => {
+            renderPosterStrip();
+            await checkAuthState();
+            setTimeout(() => {
+                document.getElementById('loaderOverlay').classList.add('hidden');
+            }, 500);
+        });
+
+        async function checkAuthState() {
+            try {
+                const res = await fetch('/api/auth/me');
+                const data = await res.json();
+                if (data.authenticated) {
+                    showDashboard();
+                    await loadMovies();
+                } else {
+                    showLogin();
+                }
+            } catch {
+                showLogin();
+            }
+        }
+
+        function showLogin() {
+            document.getElementById('loginSection').style.display = 'flex';
+            document.getElementById('dashboardSection').classList.remove('active');
+            document.getElementById('logoutBtn').style.display = 'none';
+        }
+
+        function showDashboard() {
+            document.getElementById('loginSection').style.display = 'none';
+            document.getElementById('dashboardSection').classList.add('active');
+            document.getElementById('logoutBtn').style.display = 'inline-flex';
+        }
+
+        function showAlert(el, msg) {
+            if (!msg) {
+                el.classList.remove('visible');
+                el.textContent = '';
+            } else {
+                el.textContent = msg;
+                el.classList.add('visible');
+            }
+        }
+
+        // ===== LOGIN / LOGOUT =====
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errBox = document.getElementById('loginError');
+            const submitBtn = document.getElementById('loginSubmitBtn');
+            showAlert(errBox, '');
+
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Memeriksa...';
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    showAlert(errBox, data.error || 'Login gagal.');
+                } else {
+                    showDashboard();
+                    await loadMovies();
+                }
+            } catch {
+                showAlert(errBox, 'Gagal terhubung ke server.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Masuk ke Dashboard';
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', async () => {
+            await fetch('/api/auth/logout', { method: 'POST' });
+            showLogin();
+            document.getElementById('loginPassword').value = '';
+        });
+
+        // ===== POSTER STRIP & CATEGORY CHIPS =====
+        function renderPosterStrip() {
+            const strip = document.getElementById('posterStrip');
+            const thumbInput = document.getElementById('movieThumb');
+
+            strip.innerHTML = PRESET_POSTERS.map(path => `
+                <button type="button" class="poster-option" data-path="${escapeHtml(path)}" title="${escapeHtml(path)}">
+                    <img src="${escapeHtml(path)}" alt="Poster preset" loading="lazy">
+                </button>
+            `).join('');
+
+            strip.addEventListener('click', (e) => {
+                const btn = e.target.closest('.poster-option');
+                if (!btn) return;
+                thumbInput.value = btn.dataset.path;
+                highlightSelectedPoster(btn.dataset.path);
+            });
+
+            thumbInput.addEventListener('input', () => {
+                highlightSelectedPoster(thumbInput.value.trim());
+            });
+        }
+
+        function highlightSelectedPoster(val) {
+            document.querySelectorAll('.poster-option').forEach(btn => {
+                btn.classList.toggle('selected', btn.dataset.path === val);
+            });
+        }
+
+        document.getElementById('categoryChips').addEventListener('click', (e) => {
+            const chip = e.target.closest('.chip');
+            if (!chip) return;
+            document.getElementById('movieCategory').value = chip.dataset.cat;
+            document.querySelectorAll('#categoryChips .chip').forEach(c => c.classList.remove('active'));
+            chip.classList.add('active');
+        });
+
+        // ===== LIVE URL PARSING & PREVIEW =====
+        const movieUrlInput = document.getElementById('movieUrl');
+        const urlStatusEl = document.getElementById('urlStatus');
+        const togglePreviewBtn = document.getElementById('togglePreviewBtn');
+        const inlinePreviewBox = document.getElementById('inlinePreviewBox');
+        const inlinePreviewIframe = document.getElementById('inlinePreviewIframe');
+
+        function updateUrlFeedback() {
+            const val = movieUrlInput.value.trim();
+            if (!val) {
+                urlStatusEl.textContent = '';
+                urlStatusEl.className = 'url-status';
+                togglePreviewBtn.style.display = 'none';
+                inlinePreviewBox.classList.remove('visible');
+                inlinePreviewIframe.src = '';
+                parsedPreview = null;
+                return;
+            }
+
+            const result = parseVideoUrlClient(val);
+            if (result.ok) {
+                parsedPreview = result;
+                const label = result.sourceType === 'youtube' ? 'YouTube' : 'Google Drive';
+                urlStatusEl.textContent = `✓ Link ${label} valid dan siap di-embed.`;
+                urlStatusEl.className = 'url-status ok';
+                togglePreviewBtn.style.display = 'inline-flex';
+            } else {
+                parsedPreview = null;
+                urlStatusEl.textContent = `✕ ${result.error}`;
+                urlStatusEl.className = 'url-status err';
+                togglePreviewBtn.style.display = 'none';
+                inlinePreviewBox.classList.remove('visible');
+                inlinePreviewIframe.src = '';
+            }
+        }
+
+        movieUrlInput.addEventListener('input', updateUrlFeedback);
+
+        togglePreviewBtn.addEventListener('click', () => {
+            if (!parsedPreview) return;
+            if (inlinePreviewBox.classList.contains('visible')) {
+                inlinePreviewBox.classList.remove('visible');
+                inlinePreviewIframe.src = '';
+                togglePreviewBtn.textContent = '▶ Cek Preview Video';
+            } else {
+                inlinePreviewBox.classList.add('visible');
+                inlinePreviewIframe.src = parsedPreview.embedUrl;
+                togglePreviewBtn.textContent = '■ Tutup Preview';
+            }
+        });
+
+        // ===== LOAD & RENDER MOVIES =====
+        async function loadMovies() {
+            const listEl = document.getElementById('movieList');
+            try {
+                const res = await fetch('/api/movies');
+                const data = await res.json();
+                cachedMovies = data.movies || [];
+                document.getElementById('movieCount').textContent = cachedMovies.length;
+
+                if (cachedMovies.length === 0) {
+                    listEl.innerHTML = '<div class="empty-state">Belum ada film di database. Silakan tambahkan lewat form di samping!</div>';
+                    return;
+                }
+
+                listEl.innerHTML = cachedMovies.map(movie => {
+                    const sourceBadge = movie.source_type === 'youtube'
+                        ? '<span class="badge badge-yt">YouTube</span>'
+                        : '<span class="badge badge-drive">Google Drive</span>';
+                    const featuredBadge = movie.is_featured
+                        ? '<span class="badge badge-featured">★ FILM UTAMA</span>'
+                        : '';
+
+                    return `
+                        <div class="movie-item ${movie.is_featured ? 'featured' : ''}" data-id="${movie.id}">
+                            <div class="movie-thumb">
+                                <img src="${escapeHtml(getCardThumbnail(movie))}" alt="${escapeHtml(movie.title)}" loading="lazy">
+                            </div>
+                            <div>
+                                <div class="movie-meta-badges">
+                                    ${featuredBadge}
+                                    ${sourceBadge}
+                                    <span class="badge badge-cat">${escapeHtml(movie.category)}</span>
+                                    <span class="badge badge-cat">${escapeHtml(movie.release_year || '2026')}</span>
+                                </div>
+                                <h3>${escapeHtml(movie.title)}</h3>
+                                <p>${escapeHtml(movie.description || 'Tidak ada deskripsi.')}</p>
+                                <div class="movie-item-actions">
+                                    <button type="button" class="btn btn-secondary btn-sm" data-action="play" data-id="${movie.id}">▶ Putar</button>
+                                    ${movie.is_featured ? '' : `<button type="button" class="btn btn-success btn-sm" data-action="feature" data-id="${movie.id}">★ Jadikan Utama</button>`}
+                                    <button type="button" class="btn btn-secondary btn-sm" data-action="edit" data-id="${movie.id}">✏️ Edit</button>
+                                    <button type="button" class="btn btn-danger btn-sm" data-action="delete" data-id="${movie.id}">🗑️ Hapus</button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } catch {
+                listEl.innerHTML = '<div class="empty-state">Gagal memuat daftar film dari server.</div>';
+            }
+        }
+
+        document.getElementById('refreshListBtn').addEventListener('click', loadMovies);
+
+        // ===== FORM SUBMIT (CREATE / UPDATE) =====
+        function resetForm() {
+            document.getElementById('editingMovieId').value = '';
+            document.getElementById('movieForm').reset();
+            document.getElementById('movieCategory').value = 'Kenangan Spesial';
+            document.getElementById('movieYear').value = '2026';
+            document.getElementById('movieFeatured').checked = true;
+            document.getElementById('formHeading').textContent = 'Tambah Film Baru';
+            document.getElementById('saveMovieBtn').textContent = '+ Simpan & Tayangkan';
+            document.getElementById('cancelEditBtn').style.display = 'none';
+            highlightSelectedPoster('');
+            updateUrlFeedback();
+        }
+
+        document.getElementById('cancelEditBtn').addEventListener('click', () => {
+            resetForm();
+            showAlert(document.getElementById('formError'), '');
+            showAlert(document.getElementById('formSuccess'), '');
+        });
+
+        document.getElementById('movieForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formError = document.getElementById('formError');
+            const formSuccess = document.getElementById('formSuccess');
+            const saveBtn = document.getElementById('saveMovieBtn');
+            showAlert(formError, '');
+            showAlert(formSuccess, '');
+
+            const editingId = document.getElementById('editingMovieId').value;
+            const payload = {
+                title: document.getElementById('movieTitle').value.trim(),
+                category: document.getElementById('movieCategory').value.trim(),
+                videoUrl: document.getElementById('movieUrl').value.trim(),
+                thumbnailUrl: document.getElementById('movieThumb').value.trim(),
+                releaseYear: document.getElementById('movieYear').value.trim(),
+                description: document.getElementById('movieDesc').value.trim(),
+                isFeatured: document.getElementById('movieFeatured').checked
+            };
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Menyimpan ke Neon...';
+
+            try {
+                const url = editingId ? `/api/movies/${editingId}` : '/api/movies';
+                const method = editingId ? 'PUT' : 'POST';
+                const res = await fetch(url, {
+                    method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (res.status === 401) {
+                    showLogin();
+                    showAlert(document.getElementById('loginError'), data.error || 'Sesi berakhir, silakan login ulang.');
+                    return;
+                }
+
+                if (!res.ok) {
+                    showAlert(formError, data.error || 'Gagal menyimpan film.');
+                    return;
+                }
+
+                resetForm();
+                showAlert(formSuccess, editingId ? 'Film berhasil diperbarui!' : 'Film baru berhasil ditambahkan & langsung tayang!');
+                await loadMovies();
+            } catch {
+                showAlert(formError, 'Gagal terhubung ke server.');
+            } finally {
+                saveBtn.disabled = false;
+                if (!document.getElementById('editingMovieId').value) {
+                    saveBtn.textContent = '+ Simpan & Tayangkan';
+                }
+            }
+        });
+
+        // ===== LIST ACTIONS (PLAY, FEATURE, EDIT, DELETE) =====
+        document.getElementById('movieList').addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-action]');
+            if (!btn) return;
+
+            const id = Number(btn.dataset.id);
+            const movie = cachedMovies.find(m => m.id === id);
+            if (!movie) return;
+
+            const action = btn.dataset.action;
+
+            if (action === 'play') {
+                openAdminVideoModal(movie.embed_url);
+                return;
+            }
+
+            if (action === 'edit') {
+                document.getElementById('editingMovieId').value = movie.id;
+                document.getElementById('movieTitle').value = movie.title;
+                document.getElementById('movieCategory').value = movie.category;
+                document.getElementById('movieUrl').value = movie.raw_url || movie.embed_url;
+                document.getElementById('movieThumb').value = movie.thumbnail_url || '';
+                document.getElementById('movieYear').value = movie.release_year || '2026';
+                document.getElementById('movieDesc').value = movie.description || '';
+                document.getElementById('movieFeatured').checked = Boolean(movie.is_featured);
+                document.getElementById('formHeading').textContent = `Edit Film: ${movie.title}`;
+                document.getElementById('saveMovieBtn').textContent = 'Simpan Perubahan';
+                document.getElementById('cancelEditBtn').style.display = 'inline-flex';
+                highlightSelectedPoster(movie.thumbnail_url || '');
+                updateUrlFeedback();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                return;
+            }
+
+            if (action === 'feature') {
+                btn.disabled = true;
+                const res = await fetch(`/api/movies/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ isFeatured: true })
+                });
+                if (res.ok) {
+                    showAlert(document.getElementById('formSuccess'), `"${movie.title}" sekarang menjadi Film Utama di beranda!`);
+                    await loadMovies();
+                } else {
+                    btn.disabled = false;
+                }
+                return;
+            }
+
+            if (action === 'delete') {
+                if (!confirm(`Yakin ingin menghapus film "${movie.title}" dari database?`)) return;
+                btn.disabled = true;
+                const res = await fetch(`/api/movies/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    if (Number(document.getElementById('editingMovieId').value) === id) {
+                        resetForm();
+                    }
+                    showAlert(document.getElementById('formSuccess'), `Film "${movie.title}" berhasil dihapus.`);
+                    await loadMovies();
+                } else {
+                    btn.disabled = false;
+                }
+            }
+        });
+
+        // ===== MODAL VIDEO PREVIEW =====
+        const adminVideoModal = document.getElementById('adminVideoModal');
+        const adminVideoIframe = document.getElementById('adminVideoIframe');
+
+        function openAdminVideoModal(url) {
+            adminVideoIframe.src = url;
+            adminVideoModal.classList.add('active');
+        }
+
+        function closeAdminVideoModal() {
+            adminVideoModal.classList.remove('active');
+            adminVideoIframe.src = '';
+        }
+
+        document.getElementById('closeAdminVideoBtn').addEventListener('click', closeAdminVideoModal);
+        adminVideoModal.addEventListener('click', (e) => {
+            if (e.target === adminVideoModal) closeAdminVideoModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && adminVideoModal.classList.contains('active')) {
+                closeAdminVideoModal();
+            }
+        });
+    </script>
+</body>
+
+</html>

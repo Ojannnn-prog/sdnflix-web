@@ -1,15 +1,21 @@
 {
   "name": "movies_web",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "SDNFlix - Portal Film Kenangan & Edukasi SDN 231 Sukaasih",
+  "main": "dev-server.js",
   "scripts": {
-    "start": "serve ."
+    "start": "serve .",
+    "dev": "node dev-server.js",
+    "test": "node --test tests/*.test.mjs"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
+    "dotenv": "^16.6.1"
+  },
   "devDependencies": {
     "serve": "^14.2.6"
   }

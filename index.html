@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SDNFlix - Petualangan Belajar</title>
+    <title>SDNFlix - Where the journey begins</title>
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <style>
         /* ===== RESET & VARIABLES ===== */
@@ -120,6 +120,24 @@
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
         }
 
+        .admin-nav-btn {
+            background-color: rgba(229, 9, 20, 0.88);
+            color: #fff;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            padding: 7px 14px;
+            border-radius: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            transition: background-color 0.2s, transform 0.1s;
+            white-space: nowrap;
+        }
+
+        .admin-nav-btn:hover {
+            background-color: #f6121d;
+            transform: translateY(-1px);
+        }
+
         /* ===== HERO SECTION ===== */
         .hero {
             position: relative;
@@ -140,7 +158,8 @@
             z-index: -2;
         }
 
-        .hero-video-wrapper video {
+        .hero-video-wrapper video,
+        .hero-backdrop-img {
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -163,6 +182,20 @@
             padding: 0 4%;
             max-width: 650px;
             z-index: 2;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background-color: rgba(229, 9, 20, 0.9);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 3px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
         }
 
         .hero-title {
@@ -286,6 +319,37 @@
             object-fit: cover;
         }
 
+        .movie-card-badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background-color: var(--brand-red);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.6px;
+            padding: 2px 7px;
+            border-radius: 3px;
+            text-transform: uppercase;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+        }
+
+        .movie-card-caption {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 18px 10px 7px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, transparent 100%);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+        }
+
         /* ===== MODALS BASE ===== */
         .modal-overlay {
             position: fixed;
@@ -349,7 +413,8 @@
         .video-modal-container::before {
             content: "";
             display: block;
-            padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+            padding-bottom: 56.25%;
+            /* 16:9 Aspect Ratio */
         }
 
         .modal-overlay.active .video-modal-container {
@@ -657,15 +722,16 @@
 
     <nav class="navbar" id="navbar">
         <div class="navbar-left">
-            <a href="#" class="navbar-logo">SDNFlix</a>
+            <a href="#beranda" class="navbar-logo">SDNFlix</a>
             <ul class="navbar-links">
-                <li><a href="#">Beranda</a></li>
-                <li><a href="#">Animasi Seru</a></li>
-                <li><a href="#">Pelajaran</a></li>
-                <li><a href="#">Budi Pekerti</a></li>
+                <li><a href="#beranda">Beranda</a></li>
+                <li><a href="#contentSection">Film</a></li>
+                <li><a href="#contentSection">Genre</a></li>
+                <li><a href="#contentSection">List</a></li>
             </ul>
         </div>
         <div class="navbar-right">
+            <a href="admin.html" class="admin-nav-btn">Admin</a>
             <div class="profile-container">
                 <span class="profile-name">SDN 231 Sukaasih</span>
                 <div class="profile-avatar">S</div>
@@ -673,18 +739,20 @@
         </div>
     </nav>
 
-    <header class="hero">
+    <header class="hero" id="beranda">
         <div class="hero-video-wrapper">
             <video muted loop playsinline id="heroBackgroundVideo"
                 style="width: 100%; height: 100%; object-fit: cover; pointer-events: none;">
                 <source src="assets/[TRAILER] 64 DETAK, SATU RUANG - SDN 231 SUKAASIH (1080p, h264).mp4"
                     type="video/mp4">
             </video>
+            <img id="heroBackdropImg" class="hero-backdrop-img" src="" alt="Latar Film Utama" style="display: none;">
         </div>
         <div class="hero-overlay"></div>
         <div class="hero-content">
-            <h1 class="hero-title">64 Detak, Satu Ruang</h1>
-            <p class="hero-description">Sebuah kenangan manis tentang persahabatan, tawa, dan cerita yang kita ukir
+            <span class="hero-badge" id="heroBadge">★ Tayangan Terbaru</span>
+            <h1 class="hero-title" id="heroTitle">64 Detak, Satu Ruang</h1>
+            <p class="hero-description" id="heroDescription">Sebuah kenangan manis tentang persahabatan, tawa, dan cerita yang kita ukir
                 bersama. Selamat melangkah ke jenjang baru, teman-teman!</p>
             <div class="hero-buttons">
                 <button class="btn btn-play" id="heroPlayBtn">▶ Putar Video</button>
@@ -702,8 +770,9 @@
         <!-- Tombol dipindahkan ke luar container agar tidak menabrak iframe Google Drive -->
         <button class="close-btn" id="closeVideoModalBtn">✖</button>
         <div class="video-modal-container">
-            <iframe id="mainVideoPlayer" src="" allow="autoplay" allowfullscreen
-                referrerpolicy="strict-origin-when-cross-origin"></iframe>
+            <iframe id="mainVideoPlayer" src=""
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
         </div>
     </div>
 
@@ -712,18 +781,18 @@
         <!-- Tombol dipindahkan ke luar container -->
         <button class="close-btn" id="closeInfoModalBtn">✖</button>
         <div class="info-modal-container">
-            <div class="info-header">
-                <h2>64 Detak, Satu Ruang</h2>
+            <div class="info-header" id="infoHeader">
+                <h2 id="infoTitle">64 Detak, Satu Ruang</h2>
             </div>
             <div class="info-content">
                 <div class="info-left">
                     <div class="info-meta">
                         <span class="match">100% Cocok</span>
-                        <span class="year">2026</span>
+                        <span class="year" id="infoYear">2026</span>
                         <span class="rating">SU</span>
-                        <span class="duration">Film Kenangan</span>
+                        <span class="duration" id="infoDuration">Film Kenangan</span>
                     </div>
-                    <p class="info-synopsis">
+                    <p class="info-synopsis" id="infoSynopsis">
                         Sebuah perjalanan penuh makna yang merekam jejak langkah, canda tawa, dan tangis haru
                         persahabatan selama enam tahun masa putih merah. Film ini merangkum 64 detak jantung yang
                         menyatu dalam satu ruang kenangan tak terlupakan di SDN 231 Sukaasih. Sebuah persembahan karya
@@ -733,7 +802,7 @@
                 </div>
                 <div class="info-details">
                     <p><span class="label">Produser:</span> SDN 231 Sukaasih</p>
-                    <p><span class="label">Pemeran:</span>
+                    <p id="infoCastRow"><span class="label">Pemeran:</span>
                         <span class="cast-list">Adnan Maulana Gani, Almahira Chantrice Arifin, Alvaro Nur Gavriel,
                             Amanda Khoirunnisa, Anindya Aulia Zahra, Asri Rahmadhani, Christian Juliano, Cica Susanti,
                             Deja Akbar Nugraha, Delina Alysa Permadi, Gea Natasha Aurelia, Gista Ainaya Febrianti, Iksan
@@ -788,9 +857,51 @@
 
     <script>
         const heroBackgroundVideo = document.getElementById('heroBackgroundVideo');
+        const heroBackdropImg = document.getElementById('heroBackdropImg');
+        const DEFAULT_HERO_BG = "assets/WhatsApp Image 2026-06-02 at 10.09.38 (1).jpeg";
+        const MAIN_FILM_SYNOPSIS = "Sebuah perjalanan penuh makna yang merekam jejak langkah, canda tawa, dan tangis haru persahabatan selama enam tahun masa putih merah. Film ini merangkum 64 detak jantung yang menyatu dalam satu ruang kenangan tak terlupakan di SDN 231 Sukaasih. Sebuah persembahan karya terakhir, sebelum kita saling melambaikan tangan dan melangkah mengejar cita-cita yang lebih tinggi.";
+
+        const FALLBACK_MOVIES = [
+            {
+                id: 3,
+                title: "64 Detak, Satu Ruang",
+                category: "Kenangan Spesial",
+                embed_url: "https://drive.google.com/file/d/1XnVrIFiJfEBxGMA0TIWM-rpwXm_byhwk/preview?autoplay=1",
+                source_type: "drive",
+                thumbnail_url: "assets/WhatsApp Image 2026-06-02 at 10.09.38 (1).jpeg",
+                description: "Sebuah kenangan manis tentang persahabatan, tawa, dan cerita yang kita ukir bersama. Selamat melangkah ke jenjang baru, teman-teman!",
+                release_year: "2026",
+                is_featured: true
+            },
+            {
+                id: 2,
+                title: "Paturay Tineung",
+                category: "Kenangan Spesial",
+                embed_url: "https://drive.google.com/file/d/1rLtmppKIiG8tjdBIRATY27f-Mn_eYvBP/preview?autoplay=1",
+                source_type: "drive",
+                thumbnail_url: "assets/poster_2.png",
+                description: "Persembahan acara perpisahan Paturay Tineung yang hangat, ceria, dan tak terlupakan.",
+                release_year: "2025",
+                is_featured: false
+            },
+            {
+                id: 1,
+                title: "Kelulusan 2025",
+                category: "Kenangan Spesial",
+                embed_url: "https://drive.google.com/file/d/1ecL1j50pWvLL5F-dwuDAhgpxn3nHG-ym/preview?autoplay=1",
+                source_type: "drive",
+                thumbnail_url: "assets/poster_3.png",
+                description: "Dokumentasi momen kelulusan siswa-siswi SDN 231 Sukaasih angkatan 2025 yang penuh kenangan indah.",
+                release_year: "2025",
+                is_featured: false
+            }
+        ];
+
+        let activeHeroVideoVisible = true;
+        let currentHeroMovie = FALLBACK_MOVIES[0];
 
         function playBackgroundVideoSafely() {
-            if (heroBackgroundVideo) {
+            if (heroBackgroundVideo && activeHeroVideoVisible) {
                 const playPromise = heroBackgroundVideo.play();
                 if (playPromise !== undefined) {
                     playPromise.catch(error => { console.warn("Autoplay tertunda:", error); });
@@ -798,11 +909,147 @@
             }
         }
 
-        window.addEventListener('load', () => {
-            setTimeout(() => {
-                document.getElementById('loaderOverlay').classList.add('hidden');
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getMovieThumb(movie) {
+            if (movie.thumbnail_url) return movie.thumbnail_url;
+            const color = movie.source_type === 'youtube' ? 'c4302b' : '1a73e8';
+            return `https://dummyimage.com/260x146/${color}/fff.png&text=${encodeURIComponent(movie.title)}`;
+        }
+
+        function applyHeroMovie(movie) {
+            if (!movie) return;
+            currentHeroMovie = movie;
+
+            document.getElementById('heroTitle').textContent = movie.title;
+            document.getElementById('heroDescription').textContent =
+                movie.description || 'Saksikan tayangan terbaru pilihan dari SDN 231 Sukaasih.';
+            document.getElementById('heroBadge').textContent =
+                `★ Terbaru • ${movie.release_year || '2026'}`;
+
+            const isMainTrailerMovie = movie.title.toLowerCase().includes('64 detak');
+            if (isMainTrailerMovie) {
+                activeHeroVideoVisible = true;
+                heroBackgroundVideo.style.display = 'block';
+                heroBackdropImg.style.display = 'none';
                 playBackgroundVideoSafely();
-            }, 1200);
+            } else {
+                activeHeroVideoVisible = false;
+                if (heroBackgroundVideo) {
+                    heroBackgroundVideo.pause();
+                    heroBackgroundVideo.style.display = 'none';
+                }
+                heroBackdropImg.src = movie.thumbnail_url || DEFAULT_HERO_BG;
+                heroBackdropImg.style.display = 'block';
+            }
+
+            // Update Info Modal agar sinkron dengan film utama terbaru
+            const headerBg = movie.thumbnail_url || DEFAULT_HERO_BG;
+            document.getElementById('infoHeader').style.background =
+                `linear-gradient(to top, #181818 0%, transparent 100%), url('${headerBg.replace(/'/g, "\\'")}') center/cover no-repeat`;
+            document.getElementById('infoTitle').textContent = movie.title;
+            document.getElementById('infoYear').textContent = movie.release_year || '2026';
+            document.getElementById('infoDuration').textContent = movie.category || 'Film Kenangan';
+            document.getElementById('infoSynopsis').textContent = isMainTrailerMovie
+                ? MAIN_FILM_SYNOPSIS
+                : (movie.description || 'Film dokumentasi dan hiburan edukatif persembahan SDN 231 Sukaasih.');
+            document.getElementById('infoCastRow').style.display = isMainTrailerMovie ? 'block' : 'none';
+        }
+
+        const baseUrl = "https://dummyimage.com/260x146/";
+        const DUMMY_ROWS = {
+            "Kenangan Spesial": [
+                { src: baseUrl + '555/fff.png&text=Film+4', title: 'Segera Hadir 4', isDummy: true },
+                { src: baseUrl + '666/fff.png&text=Film+5', title: 'Segera Hadir 5', isDummy: true }
+            ],
+            "Kegiatan Sekolah": [
+                { src: baseUrl + '777/fff.png&text=Film+6', title: 'Segera Hadir 6', isDummy: true },
+                { src: baseUrl + '888/fff.png&text=Film+7', title: 'Segera Hadir 7', isDummy: true },
+                { src: baseUrl + '999/fff.png&text=Film+8', title: 'Segera Hadir 8', isDummy: true },
+                { src: baseUrl + 'aaa/000.png&text=Film+9', title: 'Segera Hadir 9', isDummy: true },
+                { src: baseUrl + 'bbb/000.png&text=Film+10', title: 'Segera Hadir 10', isDummy: true }
+            ]
+        };
+
+        const contentSection = document.getElementById('contentSection');
+
+        function renderMovies(movies) {
+            const list = Array.isArray(movies) && movies.length > 0 ? movies : FALLBACK_MOVIES;
+            const featuredMovie = list.find(m => m.is_featured) || list[0];
+            applyHeroMovie(featuredMovie);
+
+            // Kelompokkan film berdasarkan kategori dengan urutan kategori film utama di posisi teratas
+            const grouped = new Map();
+            grouped.set(featuredMovie.category || 'Kenangan Spesial', []);
+
+            list.forEach(movie => {
+                const cat = movie.category || 'Kenangan Spesial';
+                if (!grouped.has(cat)) grouped.set(cat, []);
+                grouped.get(cat).push({
+                    isDummy: false,
+                    movie
+                });
+            });
+
+            // Pertahankan kartu placeholder dummy sesuai permintaan
+            Object.entries(DUMMY_ROWS).forEach(([cat, dummies]) => {
+                if (!grouped.has(cat)) grouped.set(cat, []);
+                dummies.forEach(d => grouped.get(cat).push(d));
+            });
+
+            let html = '';
+            grouped.forEach((items, categoryTitle) => {
+                if (items.length === 0) return;
+                html += `<div class="row"><h2 class="row-title">${escapeHtml(categoryTitle)}</h2><div class="row-slider">`;
+                items.forEach(entry => {
+                    if (entry.isDummy) {
+                        html += `
+                            <div class="movie-card" data-dummy="true">
+                                <img src="${escapeHtml(entry.src)}" alt="${escapeHtml(entry.title)}" loading="lazy">
+                            </div>
+                        `;
+                    } else {
+                        const m = entry.movie;
+                        const thumb = getMovieThumb(m);
+                        const badgeHtml = m.is_featured ? '<span class="movie-card-badge">Terbaru</span>' : '';
+                        html += `
+                            <div class="movie-card" data-embed-url="${escapeHtml(m.embed_url)}" data-title="${escapeHtml(m.title)}">
+                                <img src="${escapeHtml(thumb)}" alt="${escapeHtml(m.title)}" loading="lazy">
+                                ${badgeHtml}
+                                <div class="movie-card-caption">${escapeHtml(m.title)}</div>
+                            </div>
+                        `;
+                    }
+                });
+                html += `</div></div>`;
+            });
+            contentSection.innerHTML = html;
+        }
+
+        async function loadMoviesFromServer() {
+            try {
+                const res = await fetch('/api/movies', { cache: 'no-store' });
+                if (!res.ok) throw new Error('API unavailable');
+                const data = await res.json();
+                renderMovies(data.movies);
+            } catch (err) {
+                console.warn('Menggunakan daftar film bawaan:', err);
+                renderMovies(FALLBACK_MOVIES);
+            }
+        }
+
+        window.addEventListener('load', async () => {
+            const minLoaderDelay = new Promise(resolve => setTimeout(resolve, 1200));
+            await Promise.all([loadMoviesFromServer(), minLoaderDelay]);
+            document.getElementById('loaderOverlay').classList.add('hidden');
+            playBackgroundVideoSafely();
         });
 
         const navbar = document.getElementById('navbar');
@@ -811,61 +1058,25 @@
             else navbar.classList.remove('scrolled');
         });
 
-        const baseUrl = "https://dummyimage.com/260x146/";
-        const rowsData = [
-            { 
-                title: "Kenangan Spesial", 
-                items: [
-                    { src: baseUrl + 'E50914/fff.png&text=64+Detak', type: 'main' },
-                    { src: baseUrl + '3897f0/fff.png&text=Paturay+Tineung', type: 'second' },
-                    { src: baseUrl + '4CAF50/fff.png&text=Kelulusan+2025', type: 'third' },
-                    { src: baseUrl + '555/fff.png&text=Film+4', type: 'main' },
-                    { src: baseUrl + '666/fff.png&text=Film+5', type: 'main' }
-                ] 
-            },
-            { 
-                title: "Kegiatan Sekolah", 
-                items: [
-                    { src: baseUrl + '777/fff.png&text=Film+6', type: 'main' },
-                    { src: baseUrl + '888/fff.png&text=Film+7', type: 'main' },
-                    { src: baseUrl + '999/fff.png&text=Film+8', type: 'main' },
-                    { src: baseUrl + 'aaa/000.png&text=Film+9', type: 'main' },
-                    { src: baseUrl + 'bbb/000.png&text=Film+10', type: 'main' }
-                ] 
-            }
-        ];
-
-        const contentSection = document.getElementById('contentSection');
-        let html = '';
-        rowsData.forEach(row => {
-            html += `<div class="row"><h2 class="row-title">${row.title}</h2><div class="row-slider">`;
-            row.items.forEach(item => {
-                html += `<div class="movie-card" data-type="${item.type}"><img src="${item.src}" alt="Poster Film" loading="lazy"></div>`;
-            });
-            html += `</div></div>`;
-        });
-        contentSection.innerHTML = html;
-
         // ===== MODAL ELEMENTS =====
         const videoModal = document.getElementById('videoModal');
         const infoModal = document.getElementById('infoModal');
         const countdownModal = document.getElementById('countdownModal');
-        const igModal = document.getElementById('igModal');
 
         const videoIframe = document.getElementById('mainVideoPlayer');
-        const gDriveFilmUrl = "https://drive.google.com/file/d/1XnVrIFiJfEBxGMA0TIWM-rpwXm_byhwk/preview?autoplay=1";
 
         // TANGGAL RILIS: 16 Juni 2026, 07:00:00 WIB (+07:00)
         const releaseDate = new Date("2026-06-16T07:00:00+07:00").getTime();
         let cdInterval;
 
-        // ===== CHECK ACCESS (MENGGANTIKAN OPEN VIDEO MODAL) =====
-        function attemptPlayVideo() {
+        function playSelectedMovie(movie) {
+            if (!movie) return;
+            const isMainTrailerFilm = movie.title && movie.title.toLowerCase().includes('64 detak');
             const now = new Date().getTime();
-            if (now >= releaseDate) {
-                openVideoModal(gDriveFilmUrl); // Jika waktu sudah lewat, putar film utama
+            if (isMainTrailerFilm && now < releaseDate) {
+                openCountdownModal();
             } else {
-                openCountdownModal(); // Jika belum, tampilkan timer
+                openVideoModal(movie.embed_url);
             }
         }
 
@@ -877,7 +1088,7 @@
             if (distance <= 0) {
                 clearInterval(cdInterval);
                 closeCountdownModal();
-                openVideoModal(gDriveFilmUrl); // Otomatis main jika mereka menatap layar saat hitungan habis
+                openVideoModal(currentHeroMovie.embed_url);
                 return;
             }
 
@@ -933,7 +1144,7 @@
         }
 
         // ===== EVENT LISTENERS =====
-        document.getElementById('heroPlayBtn').addEventListener('click', attemptPlayVideo);
+        document.getElementById('heroPlayBtn').addEventListener('click', () => playSelectedMovie(currentHeroMovie));
         document.getElementById('heroInfoBtn').addEventListener('click', openInfoModal);
 
         document.getElementById('closeVideoModalBtn').addEventListener('click', closeVideoModal);
@@ -942,16 +1153,14 @@
 
         contentSection.addEventListener('click', (e) => {
             const card = e.target.closest('.movie-card');
-            if (card) {
-                if (card.dataset.type === 'second') {
-                    // Putar film kedua tanpa countdown
-                    openVideoModal("https://drive.google.com/file/d/1rLtmppKIiG8tjdBIRATY27f-Mn_eYvBP/preview?autoplay=1");
-                } else if (card.dataset.type === 'third') {
-                    // Putar film ketiga tanpa countdown
-                    openVideoModal("https://drive.google.com/file/d/1ecL1j50pWvLL5F-dwuDAhgpxn3nHG-ym/preview?autoplay=1");
-                } else {
-                    attemptPlayVideo();
-                }
+            if (!card) return;
+
+            const embedUrl = card.dataset.embedUrl;
+            const title = card.dataset.title || '';
+            if (embedUrl) {
+                playSelectedMovie({ title, embed_url: embedUrl });
+            } else {
+                playSelectedMovie(currentHeroMovie);
             }
         });
 
