@@ -4,7 +4,7 @@
   "description": "SDNFlix - Portal Film Kenangan & Edukasi SDN 231 Sukaasih",
   "main": "dev-server.js",
   "scripts": {
-    "start": "serve .",
+    "start": "node dev-server.js",
     "dev": "node dev-server.js",
     "test": "node --test tests/*.test.mjs"
   },

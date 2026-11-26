@@ -680,7 +680,7 @@
             <span class="admin-badge">Admin Panel</span>
         </div>
         <div class="navbar-right">
-            <a href="/" class="btn btn-secondary btn-sm">← Lihat Website</a>
+            <a href="/?profile=sdn" class="btn btn-secondary btn-sm">← Lihat Website</a>
             <button id="logoutBtn" class="btn btn-danger btn-sm" style="display: none;">Keluar</button>
         </div>
     </nav>
@@ -924,6 +924,23 @@
             return `https://dummyimage.com/320x180/${color}/ffffff.png&text=${encodeURIComponent(movie.title)}`;
         }
 
+        async function safeFetchJson(url, options = {}) {
+            const res = await fetch(url, {
+                credentials: 'same-origin',
+                ...options
+            });
+            const rawText = await res.text();
+            let data = {};
+            if (rawText) {
+                try {
+                    data = JSON.parse(rawText);
+                } catch {
+                    data = { error: `Respon server tidak valid (${res.status}). Pastikan endpoint /api berjalan.` };
+                }
+            }
+            return { res, data };
+        }
+
         // ===== INIT & AUTH CHECK =====
         window.addEventListener('load', async () => {
             renderPosterStrip();
@@ -935,9 +952,8 @@
 
         async function checkAuthState() {
             try {
-                const res = await fetch('/api/auth/me');
-                const data = await res.json();
-                if (data.authenticated) {
+                const { res, data } = await safeFetchJson('/api/auth/me');
+                if (res.ok && data.authenticated) {
                     showDashboard();
                     await loadMovies();
                 } else {
@@ -984,20 +1000,19 @@
             submitBtn.textContent = 'Memeriksa...';
 
             try {
-                const res = await fetch('/api/auth/login', {
+                const { res, data } = await safeFetchJson('/api/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username, password })
                 });
-                const data = await res.json();
                 if (!res.ok) {
-                    showAlert(errBox, data.error || 'Login gagal.');
+                    showAlert(errBox, data.error || `Login gagal (${res.status}).`);
                 } else {
                     showDashboard();
                     await loadMovies();
                 }
-            } catch {
-                showAlert(errBox, 'Gagal terhubung ke server.');
+            } catch (err) {
+                showAlert(errBox, `Gagal terhubung ke server: ${err.message || 'Jaringan bermasalah'}`);
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Masuk ke Dashboard';
@@ -1005,7 +1020,7 @@
         });
 
         document.getElementById('logoutBtn').addEventListener('click', async () => {
-            await fetch('/api/auth/logout', { method: 'POST' });
+            await safeFetchJson('/api/auth/logout', { method: 'POST' }).catch(() => {});
             showLogin();
             document.getElementById('loginPassword').value = '';
         });
@@ -1102,8 +1117,11 @@
         async function loadMovies() {
             const listEl = document.getElementById('movieList');
             try {
-                const res = await fetch('/api/movies');
-                const data = await res.json();
+                const { res, data } = await safeFetchJson('/api/movies');
+                if (!res.ok) {
+                    listEl.innerHTML = `<div class="empty-state">${escapeHtml(data.error || 'Gagal memuat daftar film dari database.')}</div>`;
+                    return;
+                }
                 cachedMovies = data.movies || [];
                 document.getElementById('movieCount').textContent = cachedMovies.length;
 
@@ -1196,12 +1214,11 @@
             try {
                 const url = editingId ? `/api/movies/${editingId}` : '/api/movies';
                 const method = editingId ? 'PUT' : 'POST';
-                const res = await fetch(url, {
+                const { res, data } = await safeFetchJson(url, {
                     method,
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
-                const data = await res.json();
 
                 if (res.status === 401) {
                     showLogin();
@@ -1217,12 +1234,14 @@
                 resetForm();
                 showAlert(formSuccess, editingId ? 'Film berhasil diperbarui!' : 'Film baru berhasil ditambahkan & langsung tayang!');
                 await loadMovies();
-            } catch {
-                showAlert(formError, 'Gagal terhubung ke server.');
+            } catch (err) {
+                showAlert(formError, `Gagal terhubung ke server: ${err.message || ''}`);
             } finally {
                 saveBtn.disabled = false;
                 if (!document.getElementById('editingMovieId').value) {
                     saveBtn.textContent = '+ Simpan & Tayangkan';
+                } else {
+                    saveBtn.textContent = 'Simpan Perubahan';
                 }
             }
         });
@@ -1263,15 +1282,20 @@
 
             if (action === 'feature') {
                 btn.disabled = true;
-                const res = await fetch(`/api/movies/${id}`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ isFeatured: true })
-                });
-                if (res.ok) {
-                    showAlert(document.getElementById('formSuccess'), `"${movie.title}" sekarang menjadi Film Utama di beranda!`);
-                    await loadMovies();
-                } else {
+                try {
+                    const { res, data } = await safeFetchJson(`/api/movies/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ isFeatured: true })
+                    });
+                    if (res.ok) {
+                        showAlert(document.getElementById('formSuccess'), `"${movie.title}" sekarang menjadi Film Utama di beranda!`);
+                        await loadMovies();
+                    } else {
+                        showAlert(document.getElementById('formError'), data.error || 'Gagal mengubah film utama.');
+                        btn.disabled = false;
+                    }
+                } catch {
                     btn.disabled = false;
                 }
                 return;
@@ -1280,14 +1304,19 @@
             if (action === 'delete') {
                 if (!confirm(`Yakin ingin menghapus film "${movie.title}" dari database?`)) return;
                 btn.disabled = true;
-                const res = await fetch(`/api/movies/${id}`, { method: 'DELETE' });
-                if (res.ok) {
-                    if (Number(document.getElementById('editingMovieId').value) === id) {
-                        resetForm();
+                try {
+                    const { res, data } = await safeFetchJson(`/api/movies/${id}`, { method: 'DELETE' });
+                    if (res.ok) {
+                        if (Number(document.getElementById('editingMovieId').value) === id) {
+                            resetForm();
+                        }
+                        showAlert(document.getElementById('formSuccess'), `Film "${movie.title}" berhasil dihapus.`);
+                        await loadMovies();
+                    } else {
+                        showAlert(document.getElementById('formError'), data.error || 'Gagal menghapus film.');
+                        btn.disabled = false;
                     }
-                    showAlert(document.getElementById('formSuccess'), `Film "${movie.title}" berhasil dihapus.`);
-                    await loadMovies();
-                } else {
+                } catch {
                     btn.disabled = false;
                 }
             }

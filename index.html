@@ -118,24 +118,22 @@
             font-weight: bold;
             font-size: 16px;
             box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+            transition: transform 0.2s, box-shadow 0.2s;
         }
 
-        .admin-nav-btn {
-            background-color: rgba(229, 9, 20, 0.88);
+        .profile-container:hover .profile-avatar {
+            transform: scale(1.06);
+            box-shadow: 0 0 0 2px #fff;
+        }
+
+        .profile-caret {
+            font-size: 11px;
+            color: #ccc;
+            transition: transform 0.2s;
+        }
+
+        .profile-container:hover .profile-caret {
             color: #fff;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 700;
-            padding: 7px 14px;
-            border-radius: 4px;
-            border: 1px solid rgba(255, 255, 255, 0.18);
-            transition: background-color 0.2s, transform 0.1s;
-            white-space: nowrap;
-        }
-
-        .admin-nav-btn:hover {
-            background-color: #f6121d;
-            transform: translateY(-1px);
         }
 
         /* ===== HERO SECTION ===== */
@@ -711,6 +709,125 @@
                 opacity: 1;
             }
         }
+
+        /* ===== NETFLIX PROFILE SELECTOR GATE ===== */
+        .profile-gate-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, #1c1c1c 0%, #141414 70%);
+            z-index: 5000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            opacity: 1;
+            visibility: visible;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+        }
+
+        .profile-gate-overlay.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .profile-gate-brand {
+            position: absolute;
+            top: 22px;
+            left: 4%;
+            color: var(--brand-red);
+            font-size: 28px;
+            font-weight: 900;
+            letter-spacing: 1px;
+        }
+
+        .profile-gate-title {
+            font-size: clamp(1.8rem, 4.5vw, 3.2rem);
+            font-weight: 500;
+            color: #fff;
+            text-align: center;
+            margin-bottom: 36px;
+            letter-spacing: 0.5px;
+        }
+
+        .profile-gate-grid {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: clamp(22px, 5vw, 48px);
+            flex-wrap: wrap;
+        }
+
+        .profile-choice {
+            background: transparent;
+            border: none;
+            color: #808080;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+            width: clamp(120px, 28vw, 175px);
+            transition: color 0.2s ease, transform 0.2s ease;
+            font-family: inherit;
+        }
+
+        .profile-choice-avatar {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid transparent;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+            transition: border-color 0.2s ease, transform 0.25s ease, box-shadow 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-choice-avatar.student {
+            background: linear-gradient(145deg, #1a73e8 0%, #0d47a1 100%);
+        }
+
+        .profile-choice-avatar.admin {
+            background: linear-gradient(145deg, #E50914 0%, #6e060b 100%);
+        }
+
+        .profile-choice-avatar svg {
+            width: 56%;
+            height: 56%;
+            fill: #fff;
+            filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.35));
+        }
+
+        .profile-choice-name {
+            font-size: clamp(14px, 2.5vw, 18px);
+            font-weight: 500;
+            text-align: center;
+            line-height: 1.3;
+        }
+
+        .profile-choice:hover,
+        .profile-choice:focus-visible {
+            color: #fff;
+            outline: none;
+        }
+
+        .profile-choice:hover .profile-choice-avatar,
+        .profile-choice:focus-visible .profile-choice-avatar {
+            border-color: #fff;
+            transform: scale(1.05);
+            box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85);
+        }
+
+        .profile-gate-hint {
+            margin-top: 38px;
+            font-size: 13px;
+            color: #777;
+            text-align: center;
+        }
     </style>
 </head>
 
@@ -718,6 +835,34 @@
 
     <div class="loader-overlay" id="loaderOverlay">
         <div class="loader-text">SDNFlix</div>
+    </div>
+
+    <!-- PILIH PROFIL ALA NETFLIX -->
+    <div class="profile-gate-overlay" id="profileGateOverlay" role="dialog" aria-modal="true" aria-labelledby="profileGateTitle">
+        <div class="profile-gate-brand">SDNFlix</div>
+        <h1 class="profile-gate-title" id="profileGateTitle">Siapa yang menonton?</h1>
+        <div class="profile-gate-grid">
+            <button type="button" class="profile-choice" id="selectStudentProfile">
+                <div class="profile-choice-avatar student">
+                    <svg viewBox="0 0 100 100" aria-hidden="true">
+                        <circle cx="33" cy="38" r="6" />
+                        <circle cx="67" cy="38" r="6" />
+                        <path d="M27 58 C34 74, 66 74, 73 58" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" />
+                    </svg>
+                </div>
+                <span class="profile-choice-name">SDN 231 Sukaasih</span>
+            </button>
+
+            <button type="button" class="profile-choice" id="selectAdminProfile">
+                <div class="profile-choice-avatar admin">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 5a3 3 0 1 1 6 0v3H9V7zm3 6.5a1.75 1.75 0 0 1 .95 3.22V18.5a.95.95 0 0 1-1.9 0v-1.78A1.75 1.75 0 0 1 12 13.5z" />
+                    </svg>
+                </div>
+                <span class="profile-choice-name">Admin</span>
+            </button>
+        </div>
+        <p class="profile-gate-hint">Pilih profil <strong>SDN 231 Sukaasih</strong> untuk menonton, atau <strong>Admin</strong> untuk mengelola film.</p>
     </div>
 
     <nav class="navbar" id="navbar">
@@ -731,10 +876,10 @@
             </ul>
         </div>
         <div class="navbar-right">
-            <a href="admin.html" class="admin-nav-btn">Admin</a>
-            <div class="profile-container">
+            <div class="profile-container" id="navbarProfileBtn" title="Ganti Profil">
                 <span class="profile-name">SDN 231 Sukaasih</span>
                 <div class="profile-avatar">S</div>
+                <span class="profile-caret">▾</span>
             </div>
         </div>
     </nav>
@@ -899,9 +1044,38 @@
 
         let activeHeroVideoVisible = true;
         let currentHeroMovie = FALLBACK_MOVIES[0];
+        const profileGateOverlay = document.getElementById('profileGateOverlay');
+        const skipProfileSelection = new URLSearchParams(window.location.search).get('profile') === 'sdn';
+        let profileSelected = skipProfileSelection;
+
+        if (skipProfileSelection) {
+            profileGateOverlay.classList.add('hidden');
+        } else {
+            document.body.style.overflow = 'hidden';
+        }
+
+        function enterStudentProfile() {
+            profileSelected = true;
+            profileGateOverlay.classList.add('hidden');
+            document.body.style.overflow = '';
+            playBackgroundVideoSafely();
+        }
+
+        function openProfileGate() {
+            profileSelected = false;
+            profileGateOverlay.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            if (heroBackgroundVideo) heroBackgroundVideo.pause();
+        }
+
+        document.getElementById('selectStudentProfile').addEventListener('click', enterStudentProfile);
+        document.getElementById('selectAdminProfile').addEventListener('click', () => {
+            window.location.href = 'admin.html';
+        });
+        document.getElementById('navbarProfileBtn').addEventListener('click', openProfileGate);
 
         function playBackgroundVideoSafely() {
-            if (heroBackgroundVideo && activeHeroVideoVisible) {
+            if (heroBackgroundVideo && activeHeroVideoVisible && profileSelected) {
                 const playPromise = heroBackgroundVideo.play();
                 if (playPromise !== undefined) {
                     playPromise.catch(error => { console.warn("Autoplay tertunda:", error); });

@@ -114,6 +114,9 @@ module.exports = async function handler(req, res) {
         return sendJson(res, 405, { error: 'Method tidak diizinkan.' });
     } catch (err) {
         console.error('Movie [id] API error:', err);
-        return sendJson(res, 500, { error: 'Gagal memperbarui data film.' });
+        const msg = err && err.code === 'MISSING_ENV'
+            ? err.message
+            : 'Gagal memperbarui data film.';
+        return sendJson(res, 500, { error: msg });
     }
 };

@@ -30,6 +30,9 @@ module.exports = async function handler(req, res) {
         );
     } catch (err) {
         console.error('Login error:', err);
-        return sendJson(res, 500, { error: 'Gagal memproses login admin.' });
+        const msg = err && err.code === 'MISSING_ENV'
+            ? err.message
+            : 'Gagal memproses login admin.';
+        return sendJson(res, 500, { error: msg });
     }
 };
